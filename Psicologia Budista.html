@@ -1,0 +1,527 @@
+<Psicologia budista html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Sendero del Equilibrio: Venenos y Antídotos</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome (for Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Zen Harmony (Warm Neutrals with Desaturated Accents) -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Sets the tone and context of mental cultivation.
+         2. Interactive Diagnostic (The 5 Poisons): Uses a Polar Area Chart to visualize the poisons as consuming forces. Clicking a segment updates a detailed "Diagnosis Card" with description and antidote. This creates a "Problem -> Solution" mental model.
+         3. The Medicine (The 4 Immeasurables): A grid layout explaining the positive mental states. Includes a "Near Enemy" check to deepen understanding (nuance vs. misconception).
+         4. Practice Dashboard: A tabbed list of concrete actions/meditations.
+         5. Reflection Footer: Summary.
+         Rationale: This structure moves from identifying the negative state (Diagnosis) to understanding the positive goal (Medicine) to the method of getting there (Practice).
+    -->
+    <!-- Visualization & Content Choices:
+         1. Poisons -> Goal: Identify negative emotions -> Method: Chart.js Polar Area -> Interaction: Click slice to view detail -> Justification: The circular nature represents the cycle of Samsara; distinct colors differentiate the emotions clearly.
+         2. Immeasurables -> Goal: Explain complex concepts -> Method: Interactive Cards -> Interaction: Hover/Click to reveal "Enemies" -> Justification: Text-heavy concepts need chunking.
+         3. Practices -> Goal: Actionable steps -> Method: Tabbed Content -> Interaction: Switch tabs -> Justification: Organizes information by category (Body, Speech, Mind).
+         NO SVG/Mermaid used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif"', 'serif'],
+                        sans: ['"Noto Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        'zen-bg': '#fdfbf7',
+                        'zen-stone': '#e6e2dd',
+                        'zen-text': '#2c2c2c',
+                        'zen-accent': '#8b7e74',
+                        'poison-red': '#d66d6d', // Ira
+                        'poison-blue': '#6d9ed6', // Ignorancia
+                        'poison-green': '#6dd688', // Envidia
+                        'poison-yellow': '#d6c86d', // Orgullo
+                        'poison-purple': '#a66dd6', // Apego
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #2c2c2c;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            margin: 0 auto;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .transition-soft {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b7e74; 
+        }
+    </style>
+</head>
+<body class="font-sans antialiased leading-relaxed">
+
+    <!-- Navigation / Header -->
+    <header class="bg-white border-b border-zen-stone py-6 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
+            <h1 class="font-serif text-2xl font-bold text-zen-text flex items-center gap-2">
+                <i class="fas fa-dharmachakra text-zen-accent"></i>
+                Psicología Budista
+            </h1>
+            <nav class="hidden md:flex gap-6 text-sm font-semibold text-gray-600">
+                <a href="#intro" class="hover:text-zen-accent transition-colors">Inicio</a>
+                <a href="#poisons" class="hover:text-zen-accent transition-colors">Los 5 Venenos</a>
+                <a href="#immeasurables" class="hover:text-zen-accent transition-colors">Los 4 Inconmensurables</a>
+                <a href="#practices" class="hover:text-zen-accent transition-colors">Prácticas</a>
+            </nav>
+            <button id="mobile-menu-btn" class="md:hidden text-zen-text">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-zen-bg border-t border-zen-stone p-4">
+            <a href="#intro" class="block py-2 text-gray-600">Inicio</a>
+            <a href="#poisons" class="block py-2 text-gray-600">Los 5 Venenos</a>
+            <a href="#immeasurables" class="block py-2 text-gray-600">Los 4 Inconmensurables</a>
+            <a href="#practices" class="block py-2 text-gray-600">Prácticas</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="intro" class="py-16 px-4 text-center max-w-4xl mx-auto">
+        <div class="mb-6 inline-block p-3 rounded-full bg-zen-stone bg-opacity-30">
+            <i class="fas fa-lotus text-3xl text-zen-accent"></i>
+        </div>
+        <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6 text-zen-text">Transformando la Mente</h2>
+        <p class="text-lg md:text-xl text-gray-600 leading-relaxed mb-8">
+            En la filosofía budista, el sufrimiento no es un castigo, sino un síntoma de estados mentales aflictivos conocidos como <strong>Kleshas</strong> (Venenos). 
+            La liberación se encuentra al identificar estos venenos, aplicar sus antídotos y cultivar las cualidades sublimes del espíritu.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="#poisons" class="bg-zen-text text-white px-6 py-3 rounded-md hover:bg-gray-800 transition-soft font-semibold shadow-lg">
+                Identificar Venenos
+            </a>
+            <a href="#immeasurables" class="bg-white border border-zen-text text-zen-text px-6 py-3 rounded-md hover:bg-zen-stone transition-soft font-semibold shadow-sm">
+                Cultivar Virtudes
+            </a>
+        </div>
+    </section>
+
+    <!-- Section 1: The 5 Poisons (Diagnosis) -->
+    <section id="poisons" class="bg-white py-16 border-t border-zen-stone">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="mb-10 text-center max-w-2xl mx-auto">
+                <h3 class="font-serif text-3xl font-bold mb-4">Los 5 Venenos Mentales</h3>
+                <p class="text-gray-600">
+                    Interactúa con el gráfico circular para seleccionar un estado aflictivo. Descubre su naturaleza, cómo distorsiona la realidad y cuál es su antídoto específico para restaurar el equilibrio.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Visualization Column -->
+                <div class="flex flex-col items-center w-full">
+                    <div class="chart-container">
+                        <canvas id="poisonsChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-4 text-center italic">
+                        <i class="fas fa-hand-pointer mr-1"></i> Haz clic en una sección para ver el antídoto
+                    </p>
+                </div>
+
+                <!-- Info Column (Dynamic Content) -->
+                <div id="poison-detail" class="bg-zen-bg rounded-xl p-8 card-shadow border border-zen-stone transition-soft h-full flex flex-col justify-center min-h-[400px]">
+                    <!-- Default State -->
+                    <div class="text-center opacity-60">
+                        <i class="fas fa-yin-yang text-6xl mb-4 text-gray-300"></i>
+                        <h4 class="text-xl font-bold text-gray-400">Selecciona un veneno para comenzar</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The 4 Immeasurables (The Medicine) -->
+    <section id="immeasurables" class="py-16 bg-zen-stone bg-opacity-20">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="mb-12">
+                <h3 class="font-serif text-3xl font-bold mb-4">Los 4 Inconmensurables (Brahmaviharas)</h3>
+                <p class="text-gray-700 max-w-3xl">
+                    Estas son las cuatro cualidades sublimes de la mente. Se llaman "inconmensurables" porque se cultivan hacia todos los seres sin límite. Son el campo fértil donde la sabiduría puede florecer.
+                </p>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="immeasurable-grid">
+                <!-- Cards injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Practices (The Path) -->
+    <section id="practices" class="bg-white py-16 border-t border-zen-stone">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-10">
+                <h3 class="font-serif text-3xl font-bold mb-4">Prácticas de Cultivo</h3>
+                <p class="text-gray-600">
+                    El conocimiento intelectual no es suficiente. La transformación requiere práctica constante.
+                </p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex justify-center mb-8 border-b border-gray-200">
+                <button onclick="switchPractice('meditacion')" class="practice-tab active px-6 py-3 font-semibold text-zen-text border-b-2 border-zen-accent focus:outline-none" data-tab="meditacion">
+                    Meditación Formal
+                </button>
+                <button onclick="switchPractice('diaria')" class="practice-tab px-6 py-3 font-semibold text-gray-400 hover:text-zen-text focus:outline-none" data-tab="diaria">
+                    Vida Diaria
+                </button>
+                <button onclick="switchPractice('reflexion')" class="practice-tab px-6 py-3 font-semibold text-gray-400 hover:text-zen-text focus:outline-none" data-tab="reflexion">
+                    Reflexión Analítica
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div id="practice-content" class="bg-zen-bg p-8 rounded-lg border border-zen-stone card-shadow min-h-[300px]">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-zen-text text-zen-bg py-12 text-center">
+        <div class="max-w-4xl mx-auto px-4">
+            <i class="fas fa-om text-4xl mb-4 opacity-50"></i>
+            <p class="mb-4 font-serif italic">"No hay camino hacia la paz; la paz es el camino."</p>
+            <p class="text-sm opacity-50">&copy; 2025 Guía Interactiva de Dharma. Basado en enseñanzas tradicionales.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA ---
+
+        const poisonsData = [
+            {
+                id: 'ira',
+                name: 'La Ira (Dvesha)',
+                color: 'rgba(214, 109, 109, 0.7)',
+                borderColor: 'rgba(214, 109, 109, 1)',
+                icon: 'fa-fire',
+                description: 'Un estado de aversión, hostilidad y deseo de dañar. Surge cuando nuestros deseos son bloqueados o nuestro ego es amenazado. Quema el mérito acumulado y destruye relaciones.',
+                antidoteName: 'Paciencia y Amor Bondadoso (Metta)',
+                antidoteDesc: 'Cultivar la paciencia ante la adversidad y desear genuinamente el bienestar del otro. La ira no puede coexistir con el amor bondadoso.',
+                practice: 'Visualiza a la persona difícil como un niño pequeño o alguien sufriendo. Reconoce que su agresión nace de su propio sufrimiento.'
+            },
+            {
+                id: 'ignorancia',
+                name: 'La Ignorancia (Moha)',
+                color: 'rgba(109, 158, 214, 0.7)',
+                borderColor: 'rgba(109, 158, 214, 1)',
+                icon: 'fa-smog',
+                description: 'No es falta de educación, sino una percepción errónea de la realidad. Creer que las cosas son permanentes y que existe un "yo" sólido e independiente.',
+                antidoteName: 'Sabiduría (Prajna)',
+                antidoteDesc: 'El análisis de la vacuidad y el origen dependiente. Comprender que nada existe por sí mismo y todo cambia.',
+                practice: 'Investiga: "¿Quién es el que se enoja?". Busca el "yo" en el cuerpo y la mente. Observa cómo todo surge y desaparece.'
+            },
+            {
+                id: 'envidia',
+                name: 'La Envidia (Irshya)',
+                color: 'rgba(109, 214, 136, 0.7)',
+                borderColor: 'rgba(109, 214, 136, 1)',
+                icon: 'fa-eye',
+                description: 'La incapacidad de soportar la buena fortuna de otros. Nace de un sentimiento de carencia y comparación constante.',
+                antidoteName: 'Regocijo Empático (Mudita)',
+                antidoteDesc: 'Alegrarse sinceramente por los éxitos ajenos. Al hacerlo, mentalmente participamos de su mérito y felicidad.',
+                practice: 'Cuando veas a alguien feliz, piensa: "¡Qué maravilla! Ojalá su felicidad aumente y dure para siempre".'
+            },
+            {
+                id: 'orgullo',
+                name: 'El Orgullo (Mana)',
+                color: 'rgba(214, 200, 109, 0.7)',
+                borderColor: 'rgba(214, 200, 109, 1)',
+                icon: 'fa-crown',
+                description: 'Sentimiento de superioridad (o inferioridad obsesiva) que nos separa de los demás. Cierra la puerta al aprendizaje y endurece el corazón.',
+                antidoteName: 'Ecuanimidad e Intercambio',
+                antidoteDesc: 'Reconocer que todos los seres son iguales en su deseo de ser felices y no sufrir. Practicar el intercambio de uno mismo por los demás.',
+                practice: 'Realiza postraciones (físicas o mentales) ante las cualidades positivas de otros. Sirve a los demás humildemente.'
+            },
+            {
+                id: 'apego',
+                name: 'El Apego (Raga)',
+                color: 'rgba(166, 109, 214, 0.7)',
+                borderColor: 'rgba(166, 109, 214, 1)',
+                icon: 'fa-magnet',
+                description: 'Deseo pegajoso y sed de posesión. Creer que un objeto, persona o estado externo nos dará felicidad duradera.',
+                antidoteName: 'Contemplación de la Impermanencia',
+                antidoteDesc: 'Recordar que el objeto de deseo es transitorio y cambiante. Nada al que nos aferremos puede darnos seguridad real.',
+                practice: 'Imagina el objeto de tu deseo envejeciendo, rompiéndose o desapareciendo. Observa la naturaleza cambiante del placer.'
+            }
+        ];
+
+        const immeasurablesData = [
+            {
+                sanskrit: 'Metta',
+                spanish: 'Amor Bondadoso',
+                desc: 'El deseo de que todos los seres sean felices y tengan las causas de la felicidad.',
+                enemy: 'Apego (Amor condicional)',
+                icon: 'fa-heart'
+            },
+            {
+                sanskrit: 'Karuna',
+                spanish: 'Compasión',
+                desc: 'El deseo de que todos los seres estén libres del sufrimiento y de sus causas.',
+                enemy: 'Lástima o Angustia',
+                icon: 'fa-hand-holding-heart'
+            },
+            {
+                sanskrit: 'Mudita',
+                spanish: 'Alegría Empática',
+                desc: 'Regocijo ante la virtud y el éxito de los demás, libre de envidia.',
+                enemy: 'Excitación superficial',
+                icon: 'fa-laugh-beam'
+            },
+            {
+                sanskrit: 'Upekkha',
+                spanish: 'Ecuanimidad',
+                desc: 'Mente equilibrada, libre de apego a los amigos y aversión a los enemigos.',
+                enemy: 'Indiferencia',
+                icon: 'fa-balance-scale'
+            }
+        ];
+
+        const practicesData = {
+            meditacion: {
+                title: "Meditación Formal",
+                items: [
+                    "<strong>Shamatha (Calma Mental):</strong> Enfocar la atención en la respiración para estabilizar la mente agitada.",
+                    "<strong>Tonglen (Dar y Tomar):</strong> Visualizar que inhalas el sufrimiento (humo negro) de otros y exhalas luz blanca de alivio y felicidad.",
+                    "<strong>Vipassana (Visión Clara):</strong> Observar las sensaciones, pensamientos y emociones sin juzgar, notando su impermanencia."
+                ]
+            },
+            diaria: {
+                title: "En la Vida Diaria",
+                items: [
+                    "<strong>Pausa Sagrada:</strong> Antes de reaccionar con ira, toma 3 respiraciones profundas.",
+                    "<strong>Escucha Profunda:</strong> Escucha a los demás con la única intención de entender, no de responder.",
+                    "<strong>Generosidad (Dana):</strong> Ofrece tiempo, recursos o una sonrisa. Contrarresta el apego y la avaricia."
+                ]
+            },
+            reflexion: {
+                title: "Reflexión Analítica",
+                items: [
+                    "<strong>Preciosa Vida Humana:</strong> Reflexiona sobre la rareza y oportunidad de tener una mente capaz de entender el Dharma.",
+                    "<strong>Karma (Causa y Efecto):</strong> Recuerda que cada acción mental, verbal o física planta una semilla para el futuro.",
+                    "<strong>Muerte e Impermanencia:</strong> La vida es frágil. ¿Qué es lo más importante que debo hacer hoy?"
+                ]
+            }
+        };
+
+        // --- CHART INITIALIZATION ---
+
+        function initChart() {
+            const ctx = document.getElementById('poisonsChart').getContext('2d');
+            
+            const config = {
+                type: 'polarArea',
+                data: {
+                    labels: poisonsData.map(p => p.name),
+                    datasets: [{
+                        data: [20, 20, 20, 20, 20], // Equal weight initially
+                        backgroundColor: poisonsData.map(p => p.color),
+                        borderColor: poisonsData.map(p => p.borderColor),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            ticks: { display: false },
+                            grid: { color: '#e6e2dd' },
+                            pointLabels: {
+                                display: true,
+                                centerPointLabels: true,
+                                font: {
+                                    size: 11,
+                                    family: "'Noto Sans', sans-serif"
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: "'Noto Sans', sans-serif" }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return "Clic para ver antídoto";
+                                }
+                            }
+                        }
+                    },
+                    onClick: (e, activeEls) => {
+                        if (activeEls.length > 0) {
+                            const index = activeEls[0].index;
+                            updatePoisonDetail(index);
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        }
+
+        // --- DOM MANIPULATION ---
+
+        function updatePoisonDetail(index) {
+            const p = poisonsData[index];
+            const container = document.getElementById('poison-detail');
+            
+            container.innerHTML = `
+                <div class="animate-fade-in text-left h-full flex flex-col">
+                    <div class="flex items-center gap-3 mb-4 pb-4 border-b border-gray-200">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-xl" style="background-color: ${p.borderColor}">
+                            <i class="fas ${p.icon}"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-serif font-bold text-zen-text">${p.name}</h4>
+                            <span class="text-xs uppercase tracking-wider text-gray-500">Veneno Mental</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6 flex-grow">
+                        <p class="text-gray-700 leading-relaxed italic border-l-4 border-gray-300 pl-4 mb-4">
+                            "${p.description}"
+                        </p>
+                    </div>
+
+                    <div class="bg-green-50 rounded-lg p-5 border border-green-100 mt-auto">
+                        <h5 class="font-bold text-green-800 mb-2 flex items-center gap-2">
+                            <i class="fas fa-prescription-bottle-alt"></i> Antídoto: ${p.antidoteName}
+                        </h5>
+                        <p class="text-sm text-green-900 mb-3">${p.antidoteDesc}</p>
+                        <div class="text-xs text-green-700 font-semibold bg-white p-2 rounded bg-opacity-60">
+                            <i class="fas fa-walking mr-1"></i> Práctica: ${p.practice}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderImmeasurables() {
+            const grid = document.getElementById('immeasurable-grid');
+            grid.innerHTML = immeasurablesData.map(item => `
+                <div class="bg-white p-6 rounded-lg card-shadow border-t-4 border-zen-accent hover:translate-y-[-4px] transition-soft group">
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-serif text-xl font-bold text-zen-text">${item.spanish}</h4>
+                        <i class="fas ${item.icon} text-2xl text-zen-stone group-hover:text-zen-accent transition-colors"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-400 mb-2">${item.sanskrit}</p>
+                    <p class="text-gray-600 text-sm mb-4 min-h-[60px]">${item.desc}</p>
+                    <div class="bg-gray-50 p-3 rounded text-xs">
+                        <span class="font-bold text-red-400">Enemigo Cercano:</span> 
+                        <span class="text-gray-500">${item.enemy}</span>
+                        <div class="mt-1 text-gray-400 text-[10px] leading-tight">
+                            (Parece la virtud, pero es una trampa del ego)
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchPractice(tabId) {
+            // Update Tab Styles
+            document.querySelectorAll('.practice-tab').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('text-zen-text', 'border-b-2', 'border-zen-accent');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.remove('text-zen-text', 'border-b-2', 'border-zen-accent');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+
+            // Update Content
+            const data = practicesData[tabId];
+            const contentDiv = document.getElementById('practice-content');
+            
+            contentDiv.innerHTML = `
+                <h4 class="text-xl font-serif font-bold mb-6 text-zen-text animate-fade-in">${data.title}</h4>
+                <ul class="space-y-4">
+                    ${data.items.map(item => `
+                        <li class="flex items-start gap-3 p-3 bg-white rounded shadow-sm hover:shadow-md transition-soft">
+                            <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                            <span class="text-gray-700 text-sm md:text-base">${item}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        // Mobile Menu Logic
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderImmeasurables();
+            switchPractice('meditacion');
+        });
+
+    </script>
+
+    <style>
+        /* Extra Animation Utility */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</body>
+</html>
